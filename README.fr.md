@@ -31,8 +31,8 @@ C'est un projet de loisir, fait par une seule personne et partagé tel quel. Un 
 | --- | --- |
 | Corps, pattes, marche, mouvements d'origine | Construits et validés sur le vrai robot |
 | Conversation vocale | Validée sur le vrai robot |
-| Danse en musique | Première version essayée sur le vrai robot. La version continue de ce dépôt **n'est pas encore validée en vrai** |
-| Nouveaux mouvements, choix de la voix, nouvelle page web, appli Android 1.1 | Testés sur ordinateur seulement, **pas encore validés en vrai** |
+| Danse en musique | Validée sur le vrai robot, y compris la danse jusqu'à la fin du morceau |
+| Nouveaux mouvements, choix de la voix, nouvelle page web, appli Android 1.1 | Validés sur le vrai robot |
 | Niveau de batterie | Une estimation, jamais comparée à une vraie mesure |
 
 L'interface, les consignes de la voix et les commentaires du code sont en **français**. Les traductions sont les bienvenues.

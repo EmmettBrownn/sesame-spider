@@ -24,6 +24,8 @@ Installe les cartes **esp32** d'Espressif (programme fabriqué avec la 3.3.13) e
 
 **Premier envoi refusé ?** Tiens le bouton du côté de l'Atom environ 3 secondes, jusqu'à la lumière verte, puis recommence.
 
+**Écran noir et carte qui redémarre en boucle ?** Si le Serial Monitor affiche `exceeds flash chip size 0x400000`, Flash Size était sur 4MB. Remets-le sur 8MB et renvoie le programme. Revérifie tout le tableau après avoir choisi le port, juste avant l'envoi.
+
 ## Tester les modules
 
 Avec `test-modules`, ouvre le Serial Monitor et tape `etat`, `bip`, `micro` (enregistre et rejoue), `demo` (bouge les servos), `90` (envoie tous les servos à 90 degrés) ou `stop`.

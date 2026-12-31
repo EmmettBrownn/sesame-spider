@@ -24,6 +24,8 @@ Install the **esp32** boards by Espressif (built with 3.3.13) and the libraries 
 
 **First upload refused?** Hold the Atom's side button for about 3 seconds until the green light shows, then try again.
 
+**Black screen, and the board keeps restarting?** If the Serial Monitor shows `exceeds flash chip size 0x400000`, Flash Size was on 4MB. Set it back to 8MB and upload again. Check the whole table after you choose the port, just before uploading.
+
 ## Test the modules
 
 With `test-modules` running, open the Serial Monitor and type `etat` (status), `bip` (beep), `micro` (records and plays back), `demo` (moves the servos), `90` (sends every servo to 90 degrees) or `stop`.

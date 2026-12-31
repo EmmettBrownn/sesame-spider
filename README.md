@@ -31,8 +31,8 @@ This is one person's hobby build, shared as is. There is one robot so far.
 | --- | --- |
 | Body, legs, walking, original moves | Built and working on the real robot |
 | Voice conversation | Working on the real robot |
-| Dancing to music | First version tried on the real robot. The continuous version in this repository is **not yet confirmed on hardware** |
-| New moves, choice of voices, new web page, Android app 1.1 | Tested on a computer only, **not yet confirmed on hardware** |
+| Dancing to music | Working on the real robot, including dancing until the music stops |
+| New moves, choice of voices, new web page, Android app 1.1 | Working on the real robot |
 | Battery level | An estimate, never compared with a real measurement |
 
 The interface, the voice instructions and the code comments are in **French**. Translations are welcome.
