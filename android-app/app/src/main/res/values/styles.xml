@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="fond">#35B3AB</color>
+  <style name="Sesame" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/fond</item>
+    <item name="android:colorAccent">#0B7F78</item>
+  </style>
+</resources>

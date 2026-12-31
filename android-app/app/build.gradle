@@ -1,0 +1,13 @@
+plugins { id 'com.android.application' version '8.13.0' }
+android {
+  namespace 'fr.sesame.pilote'
+  compileSdk 36
+  defaultConfig { applicationId 'fr.sesame.pilote'; minSdk 30; targetSdk 36; versionCode 2; versionName '1.1' }
+  // Your own signing key, never committed: SESAME_KEYSTORE (path of a PKCS12 file), SESAME_KEYSTORE_PASSWORD, SESAME_KEY_ALIAS.
+  // Keep the same key for every version, or Android refuses the update. Without it, use assembleDebug.
+  def cle = System.getenv('SESAME_KEYSTORE')
+  signingConfigs { if (cle) perso { storeFile file(cle); storePassword System.getenv('SESAME_KEYSTORE_PASSWORD'); keyAlias System.getenv('SESAME_KEY_ALIAS') ?: 'sesame'; keyPassword System.getenv('SESAME_KEYSTORE_PASSWORD'); storeType 'PKCS12' } }
+  buildTypes { release { if (cle) signingConfig signingConfigs.perso; minifyEnabled false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.squareup.okhttp3:okhttp:4.12.0' }

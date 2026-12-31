@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sesame l'araignée, le guide de montage</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b1c);--ink:light-dark(#10282a,#eaf5f4);--soft:light-dark(#4b6365,#a9c1c1);--stage:light-dark(#bfe9e5,#163a3c);--line:light-dark(#cfe0df,#2a4a4b);--or:#f2703a;--btn:light-dark(#10282a,#eaf5f4);--btnt:light-dark(#fff,#10282a);--ok:light-dark(#e2f6f3,#143335);--ko:light-dark(#fdeae1,#40251a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:22px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+header p{margin:0 0 16px;color:var(--soft);max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+nav{column-gap:28px}nav div{display:flex;flex-wrap:wrap;gap:8px}nav b{flex-basis:100%;font-size:15px}
+nav button[aria-selected=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.duo{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:26px;align-items:start;padding-bottom:40px}
+#scene{position:relative;background:var(--stage);border-radius:16px;overflow:hidden;height:min(62vh,560px);min-height:360px;touch-action:none}
+#scene canvas{display:block;cursor:grab}
+#scene svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#scene line{stroke:light-dark(#10282a,#fff);stroke-width:1.5}#scene circle{fill:light-dark(#10282a,#fff)}
+.et{position:absolute;left:0;top:0;background:#fff;color:#10282a;font-size:14px;font-weight:600;line-height:1.25;padding:4px 9px;border-radius:8px;pointer-events:none;white-space:nowrap}
+.et.fort{background:var(--or);color:#24100a}
+#att{position:absolute;inset:0;display:grid;place-content:center;font-weight:600}
+.cmd{display:flex;gap:12px;align-items:center;margin:12px 0}
+.cmd input{flex:1;height:44px;accent-color:var(--or)}
+#jouer{min-width:112px;background:var(--or);border-color:var(--or);color:#24100a}
+.vues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.vues button{padding:0 0 8px;overflow:hidden;font-size:14px}
+.vues canvas{display:block;width:100%;aspect-ratio:4/3;background:var(--stage);margin-bottom:7px}
+.vues button[aria-pressed=true]{border-color:var(--or)}
+h2{font-size:26px;line-height:1.1;margin:0 0 4px;font-weight:800}
+.but{color:var(--soft);margin:0 0 12px}
+ol{padding-left:22px;margin:0 0 16px}li{margin:0 0 8px}
+a{color:inherit;font-weight:600}.ok,.ko{border-radius:12px;padding:12px 16px;margin:0 0 12px}.ok{background:var(--ok)}.ko{background:var(--ko)}
+h3{font-size:17px;margin:0 0 4px}.ok p,.ko p{margin:0}
+.coul{font-size:15px;color:var(--soft);margin:14px 0 0}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}#scene{height:52vh;min-height:320px}.et{font-size:13px}}
+@media(max-width:480px){.vues{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding:8px 12px;font-size:15px}}
+</style></head><body>
+<header><h1>Sesame l'araignée</h1>
+<p>Fais une étape, un geste à la fois, puis passe à la suivante. Les étapes 1 à 8 se font sans le couvercle, pendant qu'il s'imprime. Le curseur monte et démonte les pièces, la souris ou le doigt les fait tourner.</p>
+<nav role="tablist" aria-label="Étapes" id="onglets"></nav></header>
+<main><div class="duo"><section>
+<div id="scene"><div id="att">Chargement de la 3D…</div><svg aria-hidden="true"></svg></div>
+<div class="cmd"><button id="jouer">Monter</button><input id="t" type="range" min="0" max="1000" value="0" aria-label="Avancement du montage"></div>
+<div class="vues" id="vues"></div>
+<p class="coul">En jaune : le pont (pièce 5), le support (pièce 6) et la bride, pour bien les voir. Les tiens ont une autre couleur. Le trajet des câbles est un exemple : les tiens seront plus longs et en vrac, c'est prévu.</p>
+</section><section id="texte"></section></div></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="pieces.js"></script>
+<script>{
+// p : pièce, d : d'où elle vient (mm), t : début et fin de son mouvement, c : nom de sa version coupée
+// les quatre pattes : avant ou arrière, gauche ou droite du robot
+const COINS=['AG','AD','RD','RG'],av4=k=>k[0]==='A'?-1:1,tous=(n,o={})=>COINS.map(k=>({p:n+'_'+k,...o}));
+const HANCHE={AG:[-30,-37.4],RG:[25.4,-37.4],AD:[-30,37.4],RD:[25.4,37.4]},DECO=['yeux','taches','crocs'],BRIDES=['br_g','br_d','vbr_g','vbr_d','vext'];
+const FIXE=(...n)=>n.map(p=>({p})),FOND=(...n)=>n.map(p=>({p,fond:1}));
+const ESSAIS=[
+{id:'hanches',partie:'La coque et l\'électronique',nom:'1. Servos des hanches',s:8,titre:"Les quatre servos de la coque",but:"Un servo à la fois. Chacun est vissé avant de prendre le suivant.",
+ p:[{p:'coque'},...COINS.flatMap((k,i)=>{const a=i*.23;return[{p:'sh_'+k,d:[0,0,34],t:[a,a+.16]},{p:'vh_'+k,d:[0,0,30],t:[a+.13,a+.25],vis:a+.12},{p:'ch_'+k,vis:Math.min(.98,a+.17)}]})],
+ et:[['sh_AG',[-30,-37.4,14],"Axe vers le bout du robot",1],['vh_RG',[6.4,-37.4,4],'2 vis M2x6 par servo'],['ch_RG',[35,-30,-11],'Câble par la fenêtre'],['sh_RD',[25.4,37.4,14],'R2, arrière droite']],
+ v:[['De trois quarts',[.8,-1,.8],[0,0,0],250,0,.95],['Fenêtre de près',[1,-1,.3],[34,-36,-6],95,0,.95],['De dessus',[.02,0,1],[0,0,0],240,0,.95],['De côté',[0,-1,.35],[0,0,0],240,0,.95]],
+ fais:["Prends le servo <b>L1</b>. Sa place est à l'avant gauche. L'avant, c'est le côté arrondi, avec les deux creux des crocs, et la gauche est celle du robot, vu de derrière.","Passe d'abord sa prise et tout son câble <b>par la fenêtre</b>, de l'extérieur vers l'intérieur.","Descends le servo dans sa poche, un peu en biais, <b>l'axe du côté du bout du robot</b>.","Mets ses deux vis M2x6. Arrête-toi dès qu'il ne bouge plus.","Même chose pour <b>L2</b> à l'arrière gauche, <b>R1</b> à l'avant droite et <b>R2</b> à l'arrière droite."],
+ ok:"Les quatre axes pointent vers le haut, les quatre câbles sont dans la coque, et rien ne passe sous le robot.",ko:"Un servo reste penché : son câble est coincé derrière. Ressors-le et tire le câble vers l'intérieur."},
+{id:'carte',nom:'2. Carte servos',s:4.5,titre:"La carte servos, au fond à gauche",but:"Elle descend à plat sur deux picots. Une seule vis la tient.",
+ p:[{p:'coque'},...tous('sh'),{p:'carte',d:[0,0,46],t:[0,.55]},{p:'bride',d:[0,0,40],t:[.55,1],vis:.5}],
+ et:[['carte',[-34,-14,-6],"Bornier orange vers l'avant",1],['bride',[16.6,-6,-4],'Bride et sa vis'],['carte',[-2,-10,-4],'Broches vers le haut'],['coque',[27,-26,4],'Côté gauche du robot']],
+ v:[['De trois quarts',[.7,-.9,1.1],[0,-6,0],220,0,.95],['De dessus',[.02,0,1],[0,0,0],220,0,.95],['De face',[-1,-.3,.9],[0,-6,0],220,0,.95],['De près',[.5,-.5,1],[6,-14,-4],130,0,.95]],
+ fais:["Branche le câble <b>Grove</b> sur la carte <b>avant</b> de la poser. Ensuite, ta main n'aurait plus la place.","Relève un peu les deux fils du bornier vers le haut.","Descends la carte à plat, <b>bornier orange vers l'avant</b>, jusqu'à ce que ses deux trous entrent sur les picots.","Pose la bride et mets sa vis M2x6."],
+ ok:"La carte ne bouge plus et ses broches de servos regardent vers le haut.",ko:"Elle ne descend pas à fond : un câble de hanche est dessous. Sors-le sur le côté."},
+{id:'convertisseur',nom:'3. Convertisseur',s:5,titre:"Le convertisseur dans son support",but:"On le clipse sur la table, puis on visse le support : tes deux mains sont libres.",
+ p:[{p:'coque'},...tous('sh'),{p:'carte'},{p:'bride'},{p:'berceau',d:[0,0,52],t:[.35,.72]},{p:'conv',ch:[[0,0,86],[0,0,52],[0,0,0]],t:[0,.72]},{p:'vb',d:[0,0,34],t:[.72,1],vis:.7},{p:'f5v',vis:.73}],
+ et:[['berceau',[-16,14,16],'Pièce 6, support'],['conv',[-6,2,22],'Soudures vers la carte servos',1],['vb',[4,16,5],'2 vis M2x6'],['f5v',[-38,-8,1],'Fils du bornier, devant']],
+ v:[['De trois quarts',[-.5,1,.9],[-4,4,6],200,0,.95],['De dessus',[.02,0,1],[0,0,0],220,0,.95],['De côté',[.1,1,.3],[-4,4,6],190,0,.95],['Côté soudures',[-.6,-1,.9],[-6,-2,8],150,0,.95]],
+ fais:["Sur la table, glisse le convertisseur bien droit dans la pièce 6, <b>soudures en haut</b>, jusqu'au petit clic. Tiens-le par les bords.","Pose l'ensemble sur les deux plots, au-dessus de la batterie, <b>les soudures vers la carte servos</b>.","Mets les deux vis M2x6.","Laisse le rouge et le noir du bornier passer devant, au-dessus de la carte. Leur chemin exact n'a pas d'importance."],
+ ok:"Le convertisseur ne bouge plus quand tu le touches du doigt.",ko:"Le clic ne vient pas : ne force pas. Vérifie que les composants regardent vers l'extérieur."},
+{id:'alim',nom:'4. Interrupteur et prise',s:5,titre:"L'interrupteur et la prise du robot",but:"L'interrupteur descend dans sa fente. La prise blanche descend vers la batterie.",
+ p:[{p:'coque'},...tous('sh',{fond:1}),{p:'carte',fond:1},{p:'berceau'},{p:'conv'},{p:'inter',d:[0,0,44],t:[0,.5]},{p:'prob',d:[0,0,46],t:[.5,1]},{p:'falim',vis:.97}],
+ et:[['inter',[60,-6,8],'Collerette dehors',1],['inter',[36,2,10],'Gaines jaunes dedans'],['prob',[24.6,20,-10],'Prise blanche, par le trou'],['conv',[4,2,20],'Convertisseur']],
+ v:[["De l'arrière",[1,.5,.8],[26,2,2],190,0,.95],['De dessus',[.02,0,1],[20,0,0],190,0,.95],['Trou de la prise',[.4,.6,1],[25,20,0],100,0,.95],['De côté',[.2,1,.4],[20,0,4],200,0,.95]],
+ fais:["Présente l'interrupteur au-dessus de la fente arrière, <b>collerette dehors, gaines jaunes dedans</b>.","Descends-le tout droit jusqu'au fond. Mets-le sur <b>O</b>.","Fais descendre la <b>prise blanche du robot</b> dans le trou carré, à l'arrière droite. Elle arrive dans le logement de la batterie.","Couche les fils sur le plancher. Le couvercle bloquera l'interrupteur par le dessus."],
+ ok:"L'interrupteur est au fond de sa fente et tu vois la prise blanche en retournant la coque.",ko:"L'interrupteur frotte : vérifie qu'il n'est pas de travers. Il doit descendre sans appuyer fort."},
+{id:'prises',nom:'5. Les 8 prises',s:7,titre:"Brancher les huit servos",but:"Maintenant, tant que tout est ouvert. Les câbles restent en vrac dans la coque.",
+ p:[{p:'coque'},{p:'carte'},{p:'bride'},{p:'berceau'},{p:'conv'},{p:'inter',fond:1},...tous('sh'),...tous('sp',{fond:1}),...tous('pi',{fond:1}),...['AD','RD','AG','RG'].map((k,i)=>({p:'ch_'+k,vis:.04+i*.12})),...['RD','AD','AG','RG'].map((k,i)=>({p:'cp_'+k,vis:.52+i*.12}))],
+ et:[['cp_RG',[-2.3,-40,4],'Câbles des pieds par les encoches',1],['ch_RD',[34,24,-1],'Câbles des hanches, déjà dedans'],['carte',[-12,-14,-3],'CH0'],['carte',[8,-14,-3],'CH7']],
+ v:[['De trois quarts',[.5,-1,1],[0,-10,0],300,0,.95],['Prises de près',[-.3,-.9,1],[0,-12,4],120,0,.95],['De dessus',[.02,0,1],[0,0,0],320,0,.95],['Encoche de près',[.2,-1,.5],[-2,-34,2],100,0,.95]],
+ fais:["Pose chaque câble de pied dans <b>l'encoche ouverte</b> du milieu : L3 et L4 à gauche, R3 et R4 à droite. Rien à enfiler.","Garde environ <b>12 cm de câble dehors</b> pour chaque pied, pour que la patte bouge librement.","Branche les prises de CH0 à CH7 : <b>R1, R2, L1, L2, R4, R3, L3, L4</b>. Le fil marron va du côté G.","Laisse le surplus tomber à l'avant et sur les côtés. Rien à plier, rien à attacher.","Ne laisse pas de câble sur les quatre poteaux ni sur le bord de la coque."],
+ ok:"Les huit prises sont enfoncées au même niveau et aucun câble ne dépasse au-dessus des bords.",ko:"Une prise se soulève : son câble est trop tendu. Donne-lui un peu de longueur."},
+{id:'tete',nom:"6. Écran et Atom",s:7,titre:"L'écran et l'Atom",but:"L'écran glisse dans deux rails. L'Atom se pose sur son pont, déjà branché.",
+ p:[{p:'coque'},{p:'carte'},{p:'berceau'},{p:'conv'},{p:'inter'},...tous('sh',{fond:1}),{p:'ecran',d:[0,0,46],t:[0,.35]},{p:'pont',d:[0,0,50],t:[.35,.72]},{p:'atom',d:[0,0,50],t:[.35,.72]},{p:'dupont',d:[0,0,50],t:[.35,.72]},{p:'vpont',d:[0,0,40],t:[.74,1],vis:.72},{p:'fe',vis:.73},{p:'grove',vis:.73}],
+ et:[['ecran',[-54,-6,16],"Écran, prises en haut",1],['pont',[8,-10,18],"Pièce 5, pont de l'Atom"],['vpont',[33,17,20],'2 vis M2x6, côté droit'],['grove',[42,-6,12],"Câble Grove, à l'arrière"]],
+ v:[['De trois quarts',[-.7,-1,.9],[-6,0,8],250,0,.95],["De l'arrière",[1,-.7,.8],[14,0,8],220,0,.95],['De dessus',[.02,0,1],[0,0,0],230,0,.95],['De côté',[0,-1,.2],[0,0,8],220,0,.95]],
+ fais:["Sur la table, l'Atom est dans la pièce 5, étiquette vers le bas. Vérifie ses quatre fils, déjà branchés par la grande ouverture du dessous, en <b>comptant les trous</b> depuis le côté opposé à l'USB : les noms de l'étiquette ne sont pas en face. Rangée de 5 trous : <b>trous 1, 2 et 3</b>. Rangée de 4 trous : <b>le dernier</b>, côté USB (juste à côté c'est le 5V, rien dedans).","L'autre bout est sur l'écran : <b>trou 1 sur VCC, trou 2 sur SDA, trou 3 sur SCL, dernier trou de l'autre rangée sur GND</b>.","Glisse l'écran dans les deux rails de l'avant, <b>la vitre vers l'avant et les prises en haut</b>.","Branche le câble <b>Grove</b> à l'arrière de l'Atom.","Pose le pont sur ses quatre poteaux, <b>prise USB vers l'arrière</b>, et mets ses deux vis M2x6 côté droit."],
+ ok:"L'Atom est bien à plat, l'écran touche le fond de ses rails et aucun fil n'est coincé sous le pont.",ko:"Le pont boite : un câble de servo passe sur un poteau. Pousse-le sur le côté."},
+{id:'batterie',nom:'7. Batterie',s:7,titre:"La batterie et sa trappe",but:"La prise du robot est collée à plat sur le ventre. Rien n'appuie sur la batterie, et elle reste facile à débrancher.",
+ p:[{p:'coque'},{p:'inter'},...tous('sh',{fond:1}),{p:'colle',cache:.2},{p:'frc',vis:.18},{p:'prc',d:[0,0,-34],t:[0,.18]},{p:'batterie',d:[0,0,-50],t:[.2,.42],vis:.2},{p:'pbc',ch:[[-26.3,-9.6,0],[-26.3,-9.6,0],[0,0,0]],t:[.2,.6],vis:.42},{p:'fbc',vis:.6},{p:'trappe',d:[0,0,-60],t:[.65,.86],vis:.64},{p:'vt',d:[0,0,-34],t:[.88,1],vis:.87}],
+ et:[['prc',[11.5,-7,-27],'Prise du robot, collée',1],['colle',[11.5,-7,-20.6],'Petite goutte de colle'],['batterie',[-20,14,-18],"Étiquette « 7.4V » vers toi"],['trappe',[-20,14,-31],'Trappe profonde'],['vt',[33.6,8.4,-20],'1 vis M2x6']],
+ v:[['Par-dessous',[.45,-.7,-1],[4,2,-18],240,0,.95],['De trois quarts',[.9,-.8,-.8],[4,2,-18],250,0,.95],['Prises de près',[.5,-.8,-1],[10,-3,-22],110,0,.95],['De côté',[0,-1,-.25],[4,2,-18],240,0,.95]],
+ fais:["Interrupteur sur <b>O</b>, câble USB débranché, <b>batterie loin de la table</b>. Garde la coque sur le côté : sans le couvercle, l'écran et l'interrupteur peuvent glisser.", "Présente la prise du robot <b>à plat sur le ventre noir</b>, juste à côté du logement de la batterie : face lisse contre le ventre, <b>trou vers l'avant</b>, fils vers l'arrière. Vérifie que ses fils arrivent sans tirer.", "Mets une <b>toute petite goutte de colle au milieu</b>, jamais près du trou ni des fils. Pose la prise, tiens-la, puis laisse bien sécher.", "Pose la batterie, <b>étiquette « 7.4V » vers toi</b>, ses fils vers l'arrière.", "Branche-la dans la prise collée, <b>rouge face à rouge et noir face à noir</b>. Ses fils restent libres, à côté.", "Entre les deux crans de la trappe côté crocs, puis rabats l'arrière <b>sans appuyer</b>. Aucun fil sur le bord. Mets la vis M2x6 et arrête-toi dès que ça touche."],
+ ok:"La trappe se ferme sans forcer et rien n'appuie sur la batterie.",ko:"La trappe force : rouvre. Un fil est sur le bord, surtout devant et du côté droit de la batterie. Ne serre jamais la vis sur un fil."},
+{id:'rest',nom:'8. Test Rest',s:3,mots:['Afficher','Masquer'],titre:"Premier Rest, couvercle ouvert",but:"On vérifie tout avant de fermer. C'est plus facile de corriger maintenant.",
+ p:[...FIXE('coque','carte','berceau','conv','inter','ecran','pont','atom','fe','grove','f5v'),...tous('sh'),...tous('ch'),...tous('cp',{fond:1}),...tous('sp',{fond:1}),...tous('pi',{fond:1})],
+ et:[['atom',[22,-2,36],"Bouton de l'Atom"],['ecran',[-54,-2,14],'Le visage apparaît',1],['inter',[60,-6,8],'Interrupteur sur I'],['sh_RG',[25.4,-37.4,14],'Les axes se centrent']],
+ v:[['De trois quarts',[-.8,-1,.8],[0,0,4],300,0,.95],['De face',[-1,0,.35],[0,0,4],260,0,.95],['De dessus',[.02,0,1],[0,0,0],320,0,.95],["De l'arrière",[1,-.4,.6],[0,0,4],280,0,.95]],
+ fais:["Pose la coque sur la table, les pieds libres autour, <b>sans rien qui touche les axes</b>.","Mets l'interrupteur sur <b>I</b>. Le visage doit s'afficher.","Connecte ton téléphone au Wi-Fi du robot et touche <b>Rest</b>.","Les huit servos vont au milieu. Remets l'interrupteur sur <b>O</b>, et ne tourne plus les axes."],
+ ok:"Le visage s'affiche et les huit servos ont répondu.",ko:"Une odeur, de la chaleur ou un redémarrage en boucle : interrupteur sur O tout de suite, débranche la batterie."},
+{id:'deco',partie:'Le couvercle et les pattes',nom:'9. Coller le visage',s:5,titre:"Les yeux, les taches et les crocs",but:"Sur la table, avant de poser le couvercle. Chaque pièce a son creux.",
+ p:[{p:'couv'},{p:'coque',fond:1},{p:'yeux',d:[-26,0,10],t:[0,.4]},{p:'taches',d:[0,0,30],t:[.3,.7]},{p:'crocs',d:[-26,0,-6],t:[.6,.85]}],
+ et:[['yeux',[-55,14,22],'4 yeux',1],['taches',[24,-18,31],'8 taches'],['crocs',[-59,4,0],'2 crocs, sur la coque noire']],
+ v:[['De trois quarts',[-1,-.75,.5],[0,0,8],250,0,.95],['De face',[-1,0,.12],[0,0,10],230,0,.95],['De dessus',[.02,0,1],[0,0,8],250,0,.95],['Par-dessous',[.5,.6,-1],[0,0,-6],240,0,.95]],
+ fais:["Pose toutes les pièces <b>à sec</b> d'abord, sans colle : chacune doit entrer dans son creux, au bon diamètre.","Retire-les une par une. Mets <b>une toute petite goutte</b> de colle cyano au fond du creux, puis appuie dix secondes.","Les yeux et les taches vont sur le couvercle blanc, les deux crocs sur l'avant de la coque noire, pointe vers le bas.","Laisse sécher dix minutes, fenêtre ouverte, <b>le couvercle posé à part</b> : les vapeurs de colle peuvent blanchir la vitre de l'écran."],
+ ok:"Tout est à plat dans son creux et aucune trace de colle n'est visible.",ko:"Une pièce dépasse d'un côté : un petit fil d'impression la gêne. Gratte le creux avec l'ongle et réessaie, toujours sans colle."},
+{id:'fermer',nom:'10. Le couvercle',s:5,titre:"Fermer avec le couvercle",but:"Aucun fil n'y est attaché : c'est un simple chapeau, serré par deux petites brides, une de chaque côté.",
+ p:[...FIXE('coque','crocs','carte','berceau','conv','inter','ecran','pont','atom','fe','grove','trappe','vt'),...tous('sh'),...tous('ch'),...tous('cp',{fond:1}),{p:'vext'},...['couv','yeux','taches'].map(p=>({p,d:[0,0,60],t:[0,.4]})),...[['g',-1],['d',1]].flatMap(([k,y])=>[{p:'vbr_'+k,ch:[[0,0,-1.8],[0,0,40],[0,0,40],[0,0,0]],t:[.42,1]},{p:'br_'+k,ch:[[0,y*34,22],[0,0,22],[0,0,0]],t:[.58,.8],vis:.57}])],
+ et:[['couv',[-10,-26,14],'Couvercle, sans aucun fil'],['br_g',[-2.3,-31.5,13],'Bride, une par côté',1],['vbr_g',[6.3,-37.4,6],'2 vis de servo, par-dessus'],['atom',[22,-2,36],"L'Atom sort à ras du dos"],['ecran',[-54,-2,14],"L'écran se cale tout seul"]],
+ v:[['De trois quarts',[-.8,-1,.6],[0,0,14],290,0,.95],['Une bride de près',[-.35,-1,.75],[-2,-32,6],115,0,.95],["De l'arrière",[1,-.5,.5],[0,0,12],280,0,.95],['Coupé en deux',[.02,1,.25],[0,0,8],220,1,.95]],
+ fais:["Interrupteur sur <b>O</b>. Repousse les câbles vers l'intérieur, loin du bord.","Descends le couvercle <b>bien droit</b>. L'Atom entre dans son cadre, l'écran dans sa rainure. Il doit toucher la coque tout autour <b>sans forcer</b>.","D'un seul côté, enlève les <b>deux vis de servo du milieu</b>, entre les deux servos. Les servos tiennent encore par leur autre vis.","Descends la bride : son bec sur le bord blanc, les câbles des pieds dans son passage.","Remets les deux vis par-dessus la bride, en M2x8 si tu en as, sinon les mêmes M2x6. Serre un peu l'une, puis l'autre, <b>en alternant</b>.","Même chose de l'autre côté : les deux brides sont identiques."],
+ ok:"Tu tires doucement le couvercle vers le haut, à l'avant puis à l'arrière : rien ne bouge. Le bouton de l'Atom s'enfonce.",ko:"Il reste un jour entre le blanc et le noir : un câble est sur le bord. Relève le couvercle et déplace-le. Ne serre jamais les vis pour fermer un jour."},
+{id:'pattes',nom:'11. Les pattes',s:9,titre:"Monter les pattes, tout droit",but:"Les servos sont au milieu : les épaules se posent perpendiculaires au corps et les pieds à l'horizontale.",
+ p:[...FIXE('coque','couv','yeux','taches','crocs','atom','inter','ecran','trappe','vt',...BRIDES),...tous('sh'),...COINS.flatMap((k,i)=>{const a=i*.17,x=av4(k),b={t:[a,a+.14]},c={t:[a+.14,a+.3]};return[...['ep','pa','pb','va','vb'].map(n=>({p:n+'_'+k,d:[0,0,40],...b})),...['pi','sp','vp'].map(n=>({p:n+'_'+k,d:[x*38,0,0],...c,vis:a+.1}))]})],
+ et:[['ep_RG',[25.4,-52,17.4],'Épaule L2, perpendiculaire',1],['pi_RG',[34,-116,-4],"Pied L4 à l'horizontale"],['ep_AD',[-30,48,17.4],'Épaule R1']],
+ v:[['De trois quarts',[-.9,-.85,.8],[0,0,6],370,0,.95],['De dessus',[.02,0,1],[0,0,0],370,0,.95],["De l'arrière",[1,0,.25],[0,0,8],360,0,.95],['Une patte de près',[.6,-1,.6],[24,-68,0],150,0,.95]],
+ fais:["Juste avant, allume le robot, touche <b>Rest</b>, puis remets l'interrupteur sur <b>O</b>. Ne tourne plus les axes à la main.","Enfonce chaque épaule sur son axe, <b>bien perpendiculaire au corps</b> : L1 à l'avant gauche, L2 à l'arrière gauche, R1 à l'avant droite, R2 à l'arrière droite.","Emboîte chaque pied dans son épaule, <b>à l'horizontale vers l'extérieur</b> : L3 avec L1, L4 avec L2, R3 avec R1, R4 avec R2.","Pas pile droit à cause des crans ? Choisis le cran où l'épaule part un peu <b>vers l'extérieur</b> du robot : vers l'avant pour L1 et R1, vers l'arrière pour L2 et R2.","Ne mets pas encore les vis du centre : on teste d'abord. C'est l'étape 12."],
+ ok:"Vu de dessus, les pattes dessinent un H bien droit.",ko:"Une épaule touche le couvercle : ressors-la et décale-la d'un cran vers l'extérieur."},
+{id:'stand',nom:'12. Rest et Stand',mots:['Stand','Rest'],s:3,titre:"Tester, puis visser",but:"Le curseur montre ce que le vrai robot doit faire entre Rest et Stand.",
+ p:[...FIXE('coque','couv','yeux','taches','crocs','atom','inter','ecran','trappe','vt',...BRIDES),...tous('sh'),...COINS.flatMap(k=>{const h=HANCHE[k],z=(k==='AG'||k==='RD')?-45:45,x=k[1]==='G'?90:-90;return[...['ep','pa','pb','va','vb'].map(n=>({p:n+'_'+k,art:[h,z,0]})),...['vc','vd'].map(n=>({p:n+'_'+k,art:[h,z,0],vis:.97})),...['pi','sp','vp'].map(n=>({p:n+'_'+k,art:[h,z,x]}))]})],
+ et:[['ep_AG',[-30,-52,17.4],"L1 part vers l'avant"],['ep_RG',[25.4,-52,17.4],"L2 part vers l'arrière",1],['pi_RG',[34,-116,-6],'Le pied descend'],['vc_AG',[-30,-37.4,17.5],"Vis d'épaule, par le dessus"],['vd_RG',[10.6,-74.2,-6.7],'Vis de pied, par le côté']],
+ v:[['De trois quarts',[-.9,-.85,.6],[0,0,-6],370,0,.95],['De face',[-1,0,.1],[0,0,-6],360,0,.95],['De dessus',[.02,0,1],[0,0,0],370,0,.95],['Les vis de près',[-.1,-1,.45],[0,-60,2],230,0,.95]],
+ fais:["Pose le robot sur un verre ou une petite boîte, <b>les pattes dans le vide</b>. Garde un doigt sur l'interrupteur.","Interrupteur sur <b>I</b>, puis <b>Rest</b>, puis <b>Stand</b>. Compare avec la 3D.","Une patte est de travers d'un cran ? Interrupteur sur O, ressors-la et replace-la.","Quand tout est bon, reste sur <b>Stand</b> et mets l'interrupteur sur <b>O</b>. En Rest, chaque vis de pied serait cachée par la patte voisine.","Mets les huit <b>petites vis courtes des sachets des servos</b> au centre des axes, avec un petit tournevis cruciforme : les 4 des épaules par le dessus, les 4 des pieds par le côté du genou, du côté de l'autre patte. Tiens la patte de l'autre main.","Commence par une seule. Elle doit entrer facilement au premier tour. Trop courte, ou la tête passe dans le trou ? Prends une M2,5x5 et la clé Allen de 1,5 mm. Si ça résiste, ne force pas.","Un pied légèrement de travers ? Sur la page du robot, tout en bas, touche <b>Régler les pattes</b>, puis <b>Mettre en Stand</b>, et corrige avec + et −.","Pose-le sur la table et touche Stand."],
+ ok:"L'araignée tient debout toute seule et aucun servo ne grésille en continu.",ko:"Une patte part dans le mauvais sens : sa prise est sur la mauvaise sortie. Mets sur O et compare avec l'ordre de l'étape 5."},
+{id:'charger',nom:'13. Recharger',mots:['Sortir','Remettre'],s:6,titre:"Sortir et recharger la batterie",but:"Tu peux la sortir à chaque fois que tu as fini de jouer. La prise du robot, elle, reste collée.",
+ p:[...FIXE('coque','couv','yeux','taches','crocs','inter','atom','prc','frc',...BRIDES),...tous('sh'),{p:'vt',ch:[[0,0,0],[0,0,-40]],t:[0,.14],cache:.15},{p:'trappe',ch:[[0,0,0],[0,0,-60]],t:[.15,.42],cache:.43},{p:'fbc',cache:.45},{p:'pbc',ch:[[0,0,0],[-26.3,-9.6,0]],t:[.45,.65],cache:.67},{p:'batterie',ch:[[0,0,0],[0,0,-40]],t:[.67,1]}],
+ et:[['vt',[33.6,8.4,-20],'1 vis M2x6',1],['prc',[11.5,-7,-27],'Reste collée'],['pbc',[-1,-11.5,-27],'Prise de la batterie, à tirer'],['batterie',[-20,14,-18],'Batterie']],
+ v:[['Par-dessous',[.5,-.7,-.9],[2,2,-16],260,0,.95],['De trois quarts',[.8,-.9,-.4],[0,2,-8],280,0,.95],['Prises de près',[.5,-.8,-1],[8,-4,-22],120,0,.95],['De côté',[0,-1,-.1],[0,2,-12],260,0,.95]],
+ fais:["Interrupteur sur <b>O</b>.","Enlève la vis de la trappe, puis ouvre-la doucement par l'arrière.","Débranche la batterie : tiens la prise du robot d'un doigt et tire sur <b>le plastique</b> de l'autre, jamais sur les fils. La prise du robot reste collée.","Sors la batterie, branche-la sur son chargeur et reste dans la pièce pendant la charge.","Pour la remettre : batterie, prise, trappe, vis. C'est la fin de l'étape 7, sans la colle."],
+ ok:"La batterie sort et rentre en enlevant une seule vis, et la prise du robot n'a pas bougé.",ko:"La batterie gonfle, chauffe ou sent bizarre : ne la recharge pas, pose-la sur du carrelage loin de tout. Si la prise du robot se décolle, arrête."}];
+const $=i=>document.getElementById(i),boite=$('scene'),svg=boite.querySelector('svg'),doux=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('onglets').innerHTML=ESSAIS.map((e,i)=>`${e.partie?`${i?'</div>':''}<div role="presentation"><b>${e.partie}</b>`:''}<button role="tab" id="o-${e.id}">${e.nom}</button>`).join('');
+function texte(e){$('texte').innerHTML=`<h2>${e.titre}</h2><p class="but">${e.but}</p><ol>${e.fais.map(x=>`<li>${x}</li>`).join('')}</ol><div class="ok"><h3>C'est bon si</h3><p>${e.ok}</p></div><div class="ko"><h3>Ça coince si</h3><p>${e.ko}</p></div>`}
+let E,R,cam,ctl,monde,G,vue=0,T=0,anim=0,voyage=null,etiq=[];
+const geos={};
+const HT=49.7; // hauteur du capot : une pièce retournée passe de z à HT - z
+function formes(nom){ // décode une pièce une seule fois, à l'endroit ou retournée (~)
+ const ret=nom.endsWith('~');return geos[nom]||(geos[nom]=PIECES[ret?nom.slice(0,-1):nom].map(([c,b])=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  const q=new Int16Array(u.buffer),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/100;if(ret)for(let i=0;i<f.length;i+=3){f[i+1]=-f[i+1];f[i+2]=HT-f[i+2]}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.computeVertexNormals();return{c,g,a:new THREE.EdgesGeometry(g,28)}}))}
+function objet(nom){const o=new THREE.Group();for(const{c,g,a}of formes(nom)){o.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:c,roughness:.75,metalness:c==='#aeb6bf'||c==='#c9ced4'?.35:0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})));o.add(new THREE.LineSegments(a,new THREE.LineBasicMaterial({color:0x10181a,transparent:true,opacity:.42})))}return o}
+function construire(e,coupe){const g=new THREE.Group();g.userData.l=e.p.map(q=>{const n=(coupe&&PIECES[q.p+'_c']?q.p+'_c':q.p)+(e.ret?'~':''),o=objet(n);o.userData.q=q;g.add(o);return o});return g}
+const chemin=q=>q.ch||(q.d?[q.d,[0,0,0]]:null),sens=e=>e.ret?-1:1;
+function poser(g,t){for(const o of g.userData.l){const q=o.userData.q,c=chemin(q),s=sens(E);if(c){let k=(t-q.t[0])/(q.t[1]-q.t[0]);k=Math.min(1,Math.max(0,k));k=k*k*(3-2*k)*(c.length-1);const i=Math.min(c.length-2,Math.floor(k)),f=k-i,p=[0,1,2].map(j=>c[i][j]*(1-f)+c[i+1][j]*f);o.position.set(p[0],s*p[1],s*p[2])}
+ if(q.rot){const[d,y,z]=q.rot,k=Math.min(1,Math.max(0,(t-q.t[0])/(q.t[1]-q.t[0]))),a=d*Math.PI/180*k*k*(3-2*k),c=Math.cos(a),n=Math.sin(a);o.rotation.x=a;o.position.set(0,y-(y*c-z*n),z-(y*n+z*c))} // pivote autour d'un axe x passant par (y, z)
+ if(q.art){const[h,az,ax]=q.art,k=t*t*(3-2*t),V=THREE.Vector3,X=new V(1,0,0),Z=new V(0,0,1),qx=new THREE.Quaternion().setFromAxisAngle(X,ax*k*Math.PI/180),qz=new THREE.Quaternion().setFromAxisAngle(Z,az*k*Math.PI/180),c=new V(0,h[1]<0?-74.24:74.24,-6.74),H=new V(...h,0);
+  o.quaternion.copy(qz).multiply(qx);o.position.copy(c.clone().sub(c.clone().applyQuaternion(qx)).sub(H).applyQuaternion(qz).add(H))} // genou autour de x, puis hanche autour de z
+ if(q.tour){const[d0,d1,x,y]=q.tour,k=Math.min(1,Math.max(0,(t-q.t[0])/(q.t[1]-q.t[0]))),a=(d0+(d1-d0)*k*k*(3-2*k))*Math.PI/180,c=Math.cos(a),n=Math.sin(a);o.rotation.z=a;o.position.set(x-(x*c-y*n),y-(x*n+y*c),(1-k)*(q.bas||0))} // tourne à plat autour de (x, y)
+ o.visible=!(q.vis&&t<q.vis)&&!(q.cache&&t>=q.cache)}}
+// cadre les pièces, montées et démontées (vues marquées 'auto'), sinon garde le point de vue écrit à la main
+function cadrer(v,asp,depart){const B=new THREE.Box3(),M=new THREE.Vector3();for(const q of E.p){if(q.fond||q.vis)continue;for(const{g}of formes(q.p+(E.ret?'~':''))){g.boundingBox||g.computeBoundingBox();const b=g.boundingBox;B.union(b);const c=chemin(q);if(c&&depart){const s=sens(E);B.union(b.clone().translate(M.set(c[0][0],s*c[0][1],s*c[0][2])))}}}
+ const at=B.getCenter(new THREE.Vector3()),d=new THREE.Vector3(...v[1]).normalize(),r=new THREE.Vector3(0,0,1).cross(d).normalize(),u=d.clone().cross(r),tv=Math.tan(16*Math.PI/180)*.94,th=tv*.86*asp;let D=0;
+ for(let i=0;i<8;i++){const p=new THREE.Vector3(i&1?B.max.x:B.min.x,i&2?B.max.y:B.min.y,i&4?B.max.z:B.min.z).sub(at),w=p.dot(d);D=Math.max(D,w+Math.abs(p.dot(r))/th,w+Math.abs(p.dot(u))/tv)}
+ return{pos:at.clone().add(d.multiplyScalar(D)),at}}
+const oeil=(v,asp,depart)=>{if(!v[4]&&!v[5])return cadrer(v,asp,depart);const d=new THREE.Vector3(...v[1]).normalize().multiplyScalar(v[3]*Math.max(1,1.25/asp)),at=new THREE.Vector3(...v[2]);return{pos:at.clone().add(d),at}};
+function lumieres(s){s.add(new THREE.HemisphereLight(0xffffff,0x8fa5a5,.62));for(const[x,y,z,i]of[[-60,-80,120,.38],[90,70,60,.24],[0,40,-90,.22]]){const l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);s.add(l)}}
+function taille(){const w=boite.clientWidth,h=boite.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function montrer(){if(G)monde.remove(G);G=construire(E,E.v[vue][4]||0);monde.add(G);poser(G,T)}
+function choisirVue(i,vite){const av=E.v[vue][4]||0;vue=i;if(!G||av!==(E.v[i][4]||0))montrer();const c=oeil(E.v[i],cam.aspect,true);
+ if(vite||doux){cam.position.copy(c.pos);ctl.target.copy(c.at);voyage=null}else voyage={t:0,a:cam.position.clone(),b:ctl.target.clone(),...c};
+ [...$('vues').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+function vignettes(){ // mêmes formes, montées, rendues une fois par vue
+ $('vues').innerHTML=E.v.map(v=>`<button aria-pressed="false"><canvas width="320" height="240"></canvas>${v[0]}</button>`).join('');
+ R.setPixelRatio(1);R.setSize(320,240,false);
+ E.v.forEach((v,i)=>{const b=$('vues').children[i];b.onclick=()=>choisirVue(i);const s=new THREE.Scene();lumieres(s);const g=construire(E,v[4]||0);poser(g,1);s.add(g);
+  const c=new THREE.PerspectiveCamera(32,4/3,1,900),o=oeil(v,4/3,false);c.up.set(0,0,1);c.position.copy(o.pos).sub(o.at).multiplyScalar(v[4]||v[5]?v[5]||.86:1).add(o.at);c.lookAt(o.at);R.render(s,c);b.firstChild.getContext('2d').drawImage(R.domElement,0,0,320,240)});
+ taille()}
+function ouvrir(id){E=ESSAIS.find(e=>e.id===id)||ESSAIS[0];ESSAIS.forEach(e=>$('o-'+e.id).setAttribute('aria-selected',e===E));texte(E);if(!R)return;
+ etiq.forEach(x=>{x.b.remove();x.l.remove();x.c.remove()});etiq=E.et.map(([p,a,txt,f,n0])=>{const b=document.createElement('div');b.className='et'+(f?' fort':'');b.textContent=txt;boite.append(b);
+  const n=k=>svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg',k)),l=n('line'),c=n('circle');c.setAttribute('r',3.5);return{p,a:E.ret?new THREE.Vector3(a[0],-a[1],HT-a[2]):new THREE.Vector3(...a),n:n0&&new THREE.Vector3(...n0),b,l,c}});
+ T=0;anim=0;vue=0;G&&monde.remove(G);G=null;vignettes();choisirVue(0,true);curseur()}
+function curseur(){$('t').value=T*1000;$('jouer').textContent=anim?'Pause':(E.mots||['Monter','Démonter'])[T>=1?1:0]}
+// étiquettes rangées sur les bords, à hauteur de ce qu'elles montrent
+function etiquettes(){const w=boite.clientWidth,h=boite.clientHeight,G2=[[],[]],vus=[];
+ for(const x of etiq){const o=G.userData.l.find(o=>o.userData.q.p===x.p),m=x.a.clone().applyEuler(o.rotation).add(o.position),cache=!o.visible||x.n&&cam.position.clone().sub(m).dot(x.n)<0,v=m.project(cam);for(const e of[x.b,x.l,x.c])e.style.visibility=cache?'hidden':'';if(cache)continue;vus.push(x);x.X=(v.x+1)/2*w;x.Y=(1-v.y)/2*h;x.h=x.b.offsetHeight;x.w=x.b.offsetWidth}
+ vus.sort((a,b)=>a.X-b.X).forEach((x,i)=>G2[i<vus.length/2?0:1].push(x));
+ G2.forEach((l,cote)=>{l.sort((a,b)=>a.Y-b.Y);let y=10;for(const x of l){x.H=Math.max(y,x.Y-x.h/2);y=x.H+x.h+8}
+  let m=h-10;for(const x of [...l].reverse()){x.H=Math.min(x.H,m-x.h);m=x.H-8}
+  for(const x of l){const L=cote?w-x.w-10:10,cx=cote?L:L+x.w,cy=x.H+x.h/2;x.b.style.transform=`translate(${L}px,${x.H}px)`;
+   for(const[a,z]of[['x1',x.X],['y1',x.Y],['x2',cx],['y2',cy]])x.l.setAttribute(a,z);x.c.setAttribute('cx',x.X);x.c.setAttribute('cy',x.Y)}})}
+let av=0;
+function image(ms){const dt=Math.min(.05,(ms-av)/1000);av=ms;
+ if(anim){T=Math.min(1,Math.max(0,T+anim*dt/(E.s||2.6)));poser(G,T);if(T===0||T===1)anim=0;curseur()}
+ if(voyage){voyage.t=Math.min(1,voyage.t+dt/.6);const k=voyage.t*voyage.t*(3-2*voyage.t);cam.position.lerpVectors(voyage.a,voyage.pos,k);ctl.target.lerpVectors(voyage.b,voyage.at,k);if(voyage.t===1)voyage=null}
+ ctl.update();R.render(monde,cam);etiquettes();requestAnimationFrame(image)}
+$('jouer').onclick=()=>{if(!R)return;if(anim)anim=0;else if(doux){T=T>=1?0:1;poser(G,T)}else anim=T>=1?-1:1;curseur()};
+$('t').oninput=e=>{if(!R)return;anim=0;T=e.target.value/1000;poser(G,T);$('jouer').textContent=(E.mots||['Monter','Démonter'])[T>=1?1:0]};
+ESSAIS.forEach(e=>$('o-'+e.id).onclick=()=>{location.hash=e.id;if(E!==e)ouvrir(e.id)});
+addEventListener('hashchange',()=>{const i=location.hash.slice(1);if(E.id!==i)ouvrir(i)});
+try{R=new THREE.WebGLRenderer({antialias:true,alpha:true});monde=new THREE.Scene();lumieres(monde);cam=new THREE.PerspectiveCamera(32,1,1,900);cam.up.set(0,0,1);
+ boite.prepend(R.domElement);ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enablePan=false;ctl.minDistance=40;ctl.maxDistance=620;ctl.addEventListener('start',()=>voyage=null);taille();$('att').remove();
+ const ro=new ResizeObserver(()=>{if(boite.clientWidth)taille()});ro.observe(boite)}
+catch(x){R=null;$('att').textContent="La 3D ne démarre pas dans ce navigateur. Essaie avec Chrome."}
+ouvrir(location.hash.slice(1));if(R)requestAnimationFrame(image);
+window.essai=( // pour les captures d'écran
+ id,v,t)=>{ouvrir(id);choisirVue(v,true);T=t;poser(G,T);curseur()};
+}</script></body></html>

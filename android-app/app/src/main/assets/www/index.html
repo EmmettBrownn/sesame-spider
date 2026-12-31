@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr" data-style="panda">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sesame</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="scene">
+  <div id="barre">
+    <button id="liaison" type="button"><i></i><span id="etat" role="status">Je cherche Sesame…</span></button>
+    <span id="batterie" hidden><b><u></u></b><span></span></span>
+  </div>
+  <div id="robot">
+    <svg viewBox="0 0 360 236" aria-hidden="true">
+      <ellipse class="ombre" cx="180" cy="226" rx="150" ry="9"/>
+      <g class="patte g"><path class="blanc" d="M74 112 34 104q-14-2-17 11l-4 22 24 6 6-14 34 8z"/><path class="noir" d="M12 134h28l-4 44-12 44q-3 8-9 4-3-3-3-8z"/><path class="trou" d="M21 158h10l-2 22-7 22z"/></g>
+      <g class="patte d"><path class="blanc" d="m286 112 40-8q14-2 17 11l4 22-24 6-6-14-34 8z"/><path class="noir" d="M348 134h-28l4 44 12 44q3 8 9 4 3-3 3-8z"/><path class="trou" d="M339 158h-10l2 22 7 22z"/></g>
+      <g id="tete">
+        <path class="noir" d="M66 138h228v18q0 46-52 50H118q-52-4-52-50z"/>
+        <path class="blanc" d="M66 150V92q0-76 88-80h52q88 4 88 80v58q0 8-10 8H76q-10 0-10-8z"/>
+        <path class="relief" d="M66 150V92q0-76 88-80h12Q92 24 88 96v62H76q-10 0-10-8z"/>
+        <g class="oeil"><circle cx="146" cy="36" r="14"/><circle cx="214" cy="36" r="14"/><circle cx="76" cy="84" r="20"/><circle cx="284" cy="84" r="20"/></g>
+        <g class="reflet"><circle cx="141" cy="31" r="4"/><circle cx="209" cy="31" r="4"/><circle cx="70" cy="77" r="6"/><circle cx="278" cy="77" r="6"/></g>
+        <rect class="ecran" x="102" y="60" width="156" height="84" rx="12"/>
+        <path class="croc" d="M150 164h20l-5 28q-5 8-10 0zM190 164h20l-5 28q-5 8-10 0z"/>
+      </g>
+    </svg>
+    <canvas id="visage" width="128" height="64" role="img" aria-label="Visage de Sesame"></canvas>
+  </div>
+</header>
+
+<main>
+  <section id="p-piloter">
+    <div id="manette" role="group" aria-label="Déplacer Sesame">
+      <button type="button" data-dir="forward" aria-label="Avancer"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>
+      <button type="button" data-dir="left" aria-label="Tourner à gauche"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h9q6 0 6-6"/></svg></button>
+      <button type="button" data-dir="right" aria-label="Tourner à droite"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12h-9q-6 0-6-6"/></svg></button>
+      <button type="button" data-dir="backward" aria-label="Reculer"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div id="boule"></div>
+    </div>
+    <p id="aide">Garde le doigt appuyé pour marcher.</p>
+    <div id="posture"><button type="button" data-pose="stand">Debout</button><button type="button" data-pose="rest">Se coucher</button></div>
+  </section>
+
+  <section id="p-bouger" hidden>
+    <h2>Mouvements</h2><div class="grille" id="mouvements"></div>
+    <h2>Humeurs</h2><div class="grille" id="humeurs"></div>
+  </section>
+
+  <section id="p-parler" hidden>
+    <div id="journal" aria-live="polite"><p class="vide">Pose une question à Sesame, il répond avec sa voix. Son micro et son haut-parleur sont dans le robot : reste à côté de lui.</p></div>
+    <button type="button" id="versvoix" class="rangee"><span>Voix : <b id="nomvoix"></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <label class="choix"><input type="checkbox" id="sol"><span>Sesame est au sol, il a le droit de marcher</span></label>
+    <button type="button" id="parler" class="gros" disabled>Parler</button>
+  </section>
+
+  <section id="p-voix" hidden>
+    <button type="button" class="retour" data-vers="parler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Parler</button>
+    <div id="essai"><p id="resume" role="status"></p><button type="button" id="ecouter" class="gros" disabled>Écouter</button></div>
+    <h2>Personnages</h2><div id="persos"></div>
+    <h2>À ta façon</h2>
+    <label for="timbre">Voix de Google</label><select id="timbre"></select>
+    <form id="f-autre" hidden><label for="autre">Nom exact de la voix</label><div class="ligne"><input id="autre" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Garder</button></div><small>Le nom affiché dans la liste des voix de Google AI Studio. Si Google la refuse, Sesame garde sa voix habituelle.</small></form>
+    <span class="titre">Effet</span><div id="effets"><button type="button" data-effet="aucun">Aucun</button><button type="button" data-effet="bete">Petite bête</button><button type="button" data-effet="robot">Robot</button></div>
+  </section>
+
+  <section id="p-reglages" hidden>
+    <h2>Style</h2>
+    <div id="styles"><button type="button" data-style="panda"><i></i>Panda</button><button type="button" data-style="nuit"><i></i>Pixels</button><button type="button" data-style="jouet"><i></i>Jouet</button></div>
+    <h2>Robot</h2>
+    <form id="f-code"><label for="code">Code du robot</label><div class="ligne"><input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Garder</button></div><small id="i-code">Les 10 caractères qui défilent sur son écran.</small></form>
+    <button type="button" id="pleine">Je viens de recharger la batterie</button>
+    <h2>Conversation</h2>
+    <form id="f-cle"><label for="cle">Clé Google</label><div class="ligne"><input id="cle" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button>Garder</button></div><small id="i-cle">Elle reste dans ce téléphone, chiffrée.</small></form>
+    <button type="button" id="versvoix2" class="rangee"><span>Choisir la voix de Sesame</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <label for="volume">Volume</label><input id="volume" type="range" min="40" max="255">
+    <label for="gain">Sensibilité du micro</label><input id="gain" type="range" min="1" max="16" step="0.5">
+    <button type="button" id="page">Pattes, servos et Wi-Fi</button>
+    <small id="i-page">S’ouvre dans le navigateur. Nom : sesame, mot de passe : le code du robot.</small>
+  </section>
+</main>
+
+<div id="bas"><button type="button" id="stop">STOP</button></div>
+<nav>
+  <button type="button" data-page="piloter" aria-current="page"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>Piloter</button>
+  <button type="button" data-page="bouger"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 9.5v.5M15.5 9.5v.5M8 14q4 4 8 0"/></svg>Bouger</button>
+  <button type="button" data-page="parler"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11q0 7 7 7t7-7M12 18v3"/></svg>Parler</button>
+  <button type="button" data-page="reglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Réglages</button>
+</nav>
+<div id="mot" role="alert" hidden></div>
+<script src="visages.js"></script>
+<script src="demo.js"></script>
+<script src="liaison.js"></script>
+<script src="timbres.js"></script>
+<script src="voix.js"></script>
+<script src="appli.js"></script>
+</body>
+</html>

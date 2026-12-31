@@ -1,0 +1,33 @@
+Sesame Spider
+Copyright 2026 EmmettBrownn
+
+This product is a modified version of the Sesame Robot Project
+by Dorian Todd (https://github.com/dorianborian/sesame-robot),
+licensed under the Apache License, Version 2.0.
+
+Files taken from the original project, unchanged
+  firmware/sesame-spider/face-bitmaps.h
+  hardware/stl/L1-v117.stl to L4-v117.stl, R1-v117.stl to R4-v117.stl
+
+Files taken from the original project, modified
+  firmware/sesame-spider/sesame-spider.ino   (from sesame-firmware-main.ino)
+      M5Stack hardware, voice, dance, leg trimming, random access code,
+      stop button, battery estimate
+  firmware/sesame-spider/movement-sequences.h
+      softer angles for five moves, because this body has a taller belly
+  android-app/app/src/main/assets/www/visages.js
+      the faces of face-bitmaps.h, converted for the app and the web page
+
+Shapes of the servos, legs and boards shown in docs/ come partly from the
+original project's 3D files. Everything else was created for this version.
+
+Fonts in android-app/app/src/main/assets/www/polices, also embedded in
+firmware/sesame-spider/page-sesame.h, are licensed under the SIL Open Font
+License 1.1 (texts in the "licences" folder next to them):
+  Baloo 2     Copyright 2019 The Baloo 2 Project Authors
+  Figtree     Copyright 2022 The Figtree Project Authors
+  Jersey 15   Copyright 2023 The Soft Type Project Authors
+
+Libraries downloaded when building, not included here: M5Unified, Adafruit
+SSD1306, Adafruit GFX, Arduino core for ESP32, OkHttp.
+docs/guide-3d loads three.js (MIT) from a public server.

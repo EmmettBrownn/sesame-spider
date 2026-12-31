@@ -1,0 +1,16 @@
+# Signing keys and secrets: never commit
+*.p12
+*.jks
+*.keystore
+*.pem
+.env
+local.properties
+# Build output
+*.apk
+*.aab
+build/
+.gradle/
+out/
+__pycache__/
+node_modules/
+.DS_Store
